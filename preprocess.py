@@ -38,6 +38,15 @@ def separate(pts):
     return [pts[b:e] for b, e in zip([0] + seps, seps + [len(pts)])]
 
 
+def to_object_array(items):
+    # lines have different lengths, so store them in a 1-D object array
+    # (NumPy >= 1.24 no longer builds ragged arrays implicitly)
+    arr = np.empty(len(items), dtype=object)
+    for i, item in enumerate(items):
+        arr[i] = item
+    return arr
+
+
 def main():
     data = []
     charset = set()
@@ -120,8 +129,8 @@ def main():
         os.makedirs('data')
     except FileExistsError:
         pass
-    np.save(os.path.join('data', 'dataset'), np.array(dataset))
-    np.save(os.path.join('data', 'labels'), np.array(labels))
+    np.save(os.path.join('data', 'dataset'), to_object_array(dataset))
+    np.save(os.path.join('data', 'labels'), to_object_array(labels))
     with open(os.path.join('data', 'translation.pkl'), 'wb') as file:
         pickle.dump(translation, file)
 

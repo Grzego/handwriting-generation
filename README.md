@@ -1,6 +1,9 @@
 ## Handwriting generation
 Implementation of handwriting generation with use of recurrent neural networks in tensorflow. Based on Alex Graves paper (https://arxiv.org/abs/1308.0850).
 
+## Requirements
+The code uses the TensorFlow 1.x API (`tf.Session`, `tf.nn.rnn_cell`) and does not run on TensorFlow 2. It was developed with TensorFlow 1.2-1.5; 1.15 should work as well. Other dependencies: `numpy`, `matplotlib` and `seaborn`.
+
 ## How to train a model and generate handwriting
 
 #### 1. Download dataset

@@ -5,7 +5,6 @@ import numpy as np
 import tensorflow as tf
 import matplotlib.pyplot as plt
 import matplotlib.cm as cm
-import matplotlib.mlab as mlab
 from matplotlib import animation
 import seaborn
 from collections import namedtuple
@@ -30,6 +29,16 @@ def sample(e, mu1, mu2, std1, std2, rho):
     x, y = np.random.multivariate_normal(mean, cov)
     end = np.random.binomial(1, e)
     return np.array([x, y, end])
+
+
+def bivariate_normal(X, Y, sigmax=1.0, sigmay=1.0, mux=0.0, muy=0.0, sigmaxy=0.0):
+    # Same formula as matplotlib.mlab.bivariate_normal, which was removed in matplotlib 3.1
+    Xmu = X - mux
+    Ymu = Y - muy
+    rho = sigmaxy / (sigmax * sigmay)
+    z = Xmu ** 2 / sigmax ** 2 + Ymu ** 2 / sigmay ** 2 - 2 * rho * Xmu * Ymu / (sigmax * sigmay)
+    denom = 2 * np.pi * sigmax * sigmay * np.sqrt(1 - rho ** 2)
+    return np.exp(-z / (2 * (1 - rho ** 2))) / denom
 
 
 def split_strokes(points):
@@ -145,7 +154,7 @@ def main():
                 with open(os.path.join('data', 'styles.pkl'), 'rb') as file:
                     styles = pickle.load(file)
 
-                if args.style > len(styles[0]):
+                if not 0 <= args.style < len(styles[0]):
                     raise ValueError('Requested style is not in style list')
 
                 style = [styles[0][args.style], styles[1][args.style]]
@@ -165,9 +174,9 @@ def main():
                 x_grid, y_grid = np.meshgrid(x, y)
                 z_grid = np.zeros_like(x_grid)
                 for i in range(strokes.shape[0]):
-                    gauss = mlab.bivariate_normal(x_grid, y_grid, mux=strokes[i, 0], muy=strokes[i, 1],
-                                                  sigmax=strokes[i, 2], sigmay=strokes[i, 3],
-                                                  sigmaxy=0.)  # strokes[i, 4]
+                    gauss = bivariate_normal(x_grid, y_grid, mux=strokes[i, 0], muy=strokes[i, 1],
+                                             sigmax=strokes[i, 2], sigmay=strokes[i, 3],
+                                             sigmaxy=0.)  # strokes[i, 4]
                     z_grid += gauss * np.power(strokes[i, 2] + strokes[i, 3], 0.4) / (np.max(gauss) + epsilon)
 
                 fig, ax = plt.subplots(2, 2)
@@ -214,7 +223,7 @@ def main():
                 # ax.hold(True)
 
                 plt.draw()
-                plt.show(False)
+                plt.show(block=False)
 
                 background = fig.canvas.copy_from_bbox(ax.bbox)
 
